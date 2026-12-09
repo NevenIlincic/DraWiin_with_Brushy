@@ -8,6 +8,9 @@ EditorUserSettings:
     RecentlyUsedSceneGuid-0:
       value: 065501035354515f5e560f7b13265b44174f4a2f2e7f2731747c4d67bae5626d
       flags: 0
+    RecentlyUsedSceneGuid-1:
+      value: 5a55045001545e095b0b5a71417709444e4f402b7a2d7f337a2a456ab3b7613b
+      flags: 0
     vcSharedLogLevel:
       value: 0d5e400f0650
       flags: 0
@@ -25,4 +28,5 @@ EditorUserSettings:
   m_VCHierarchyOverlayIcons: 1
   m_VCOtherOverlayIcons: 1
   m_VCAllowAsyncUpdate: 1
+  m_VCScanLocalPackagesOnConnect: 1
   m_ArtifactGarbageCollection: 1
