@@ -184,7 +184,7 @@ public class InputManager : MonoBehaviour {
 
         if(WiimoteManager.HasWiimote()) {
             wiimote = WiimoteManager.Wiimotes[0];
-            wiimote.SendPlayerLED(true, false, false, false);
+            //wiimote.SendPlayerLED(true, false, false, false);
 
             // Mode = acceleration + extensions
             wiimote.SendDataReportMode(InputDataType.REPORT_BUTTONS_ACCEL_EXT16);
@@ -196,6 +196,7 @@ public class InputManager : MonoBehaviour {
             wiimote.SetupIRCamera(IRDataType.BASIC);
 
             Debug.Log("Wiimote found and set up");
+            Signals.TriggerOnWiiRemoteConnected();
             return true;
         } else {
             wiimote = null;

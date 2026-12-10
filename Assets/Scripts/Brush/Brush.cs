@@ -1,6 +1,15 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
+enum ActivatedLEDs
+{
+    Four,
+    Three,
+    Two,
+    One,
+    None
+}
+
 public class Brush : MonoBehaviour
 {
     [SerializeField] private RenderTexture canvasRT;
@@ -39,7 +48,8 @@ public class Brush : MonoBehaviour
     [SerializeField] private Color brushColorGreen = Color.green;
     [SerializeField] private Color planeColor = Color.gray;
 
-
+    //Wii LEDs
+    private ActivatedLEDs activatedLeds = ActivatedLEDs.Four;
     private class Stroke
     {
         public List<Vector3> points = new List<Vector3>();
@@ -114,6 +124,11 @@ public class Brush : MonoBehaviour
         if (targetCamera == null)
             targetCamera = Camera.main;
         ClearCanvas();
+        Signals.OnWiiRemoteConnected += OnWiiRemoteConnected;
+    }
+    private void OnDestroy()
+    {
+        Signals.OnWiiRemoteConnected -= OnWiiRemoteConnected;
     }
 
     private void Update()
@@ -151,7 +166,7 @@ public class Brush : MonoBehaviour
             Vector2 currentUV = hit.textureCoord;
             indicator.gameObject.SetActive(true);
             indicator.UpdateIndicator(hit, currentUV, brushRadius, canvasObject);
-            Debug.Log(currentUV);
+
             if (!InputHandlerService.Current.GetDrawAction() || paintAmount <= 0f)
             {
                 FinishStroke();
@@ -165,6 +180,10 @@ public class Brush : MonoBehaviour
                 return;
             }
             paintAmount -= brushRadius;
+            if (GameSettings.selectedInputMode == InputMode.WiiRemote)
+            {
+                CheckLedLights();
+            }
 
             AddStrokePoint(hit.point - hit.normal * behindDistance, currentUV);
 
@@ -425,5 +444,68 @@ public class Brush : MonoBehaviour
         RenderTexture.active = canvasRT;
         GL.Clear(true, true, planeColor);
         RenderTexture.active = prevActive;
+        if (GameSettings.selectedInputMode == InputMode.WiiRemote && InputManager.wiimote != null) {
+            activatedLeds = ActivatedLEDs.Four;
+            InputManager.wiimote.SendPlayerLED(true, true, true, true);
+        }
     }
+
+    private void OnWiiRemoteConnected()
+    {
+        activatedLeds = ActivatedLEDs.Four;
+        InputManager.wiimote.SendPlayerLED(true, true, true, true);
+    }
+
+    private void CheckLedLights()
+    {
+        int brushPercentage = Mathf.RoundToInt((paintAmount / MaxPaintAmount) * 100f);
+
+        ActivatedLEDs targetLEDs;
+        if (brushPercentage > 75)
+        {
+            targetLEDs = ActivatedLEDs.Four;
+        } else if (brushPercentage > 50)
+        {
+            targetLEDs = ActivatedLEDs.Three;
+        } else if (brushPercentage > 25)
+        {
+            targetLEDs = ActivatedLEDs.Two;
+        } else if (brushPercentage > 0)
+        {
+            targetLEDs = ActivatedLEDs.One;
+        }
+        else
+        {
+            targetLEDs = ActivatedLEDs.None;
+        }
+
+
+        if (targetLEDs == activatedLeds)
+        {
+            return;
+        }
+        activatedLeds = targetLEDs;
+
+        switch (activatedLeds)
+        {
+            case ActivatedLEDs.Four:
+                InputManager.wiimote.SendPlayerLED(true, true, true, true);
+                break;
+            case ActivatedLEDs.Three:
+                InputManager.wiimote.SendPlayerLED(true, true, true, false);
+                break;
+            case ActivatedLEDs.Two:
+                InputManager.wiimote.SendPlayerLED(true, true, false, false);
+                break;
+            case ActivatedLEDs.One:
+                InputManager.wiimote.SendPlayerLED(true, false, false, false);
+                break;
+            case ActivatedLEDs.None:
+                InputManager.wiimote.SendPlayerLED(false, false, false, false);
+                InputManager.inputs.RumbleWiimoteForSeconds(0.5f);
+                break;
+        }
+    }
+
+
 }

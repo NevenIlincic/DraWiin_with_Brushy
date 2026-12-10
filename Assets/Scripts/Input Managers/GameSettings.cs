@@ -4,5 +4,5 @@ using UnityEngine;
 
 public static class GameSettings
 {
-    public static InputMode selectedInputMode = InputMode.MouseKeyboard; 
+    public static InputMode selectedInputMode = InputMode.WiiRemote; 
 }
