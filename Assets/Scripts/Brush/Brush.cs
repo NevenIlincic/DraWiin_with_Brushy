@@ -37,6 +37,7 @@ public class Brush : MonoBehaviour
     [SerializeField] private Color brushColorBlue = Color.blue;
     [SerializeField] private Color brushColorYellow = Color.yellow;
     [SerializeField] private Color brushColorGreen = Color.green;
+    [SerializeField] private Color planeColor = Color.gray;
 
 
     private class Stroke
@@ -51,7 +52,6 @@ public class Brush : MonoBehaviour
     private readonly List<Stroke> pendingStrokes = new List<Stroke>();
     private readonly List<GameObject> builtLines = new List<GameObject>();
     private int strokeCount;
-
 
     private string GetLayerFromColor(Color color)
     {
@@ -99,7 +99,7 @@ public class Brush : MonoBehaviour
     public void SetBrushColor(Color color)
     {
         FinishStroke();
-        paintAmount = MaxPaintAmount;
+        //paintAmount = MaxPaintAmount;
         brushColor = color;
     }
 
@@ -113,44 +113,46 @@ public class Brush : MonoBehaviour
         paintAmount = MaxPaintAmount;
         if (targetCamera == null)
             targetCamera = Camera.main;
-        ClearCanvas(Color.white);
+        ClearCanvas();
     }
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.C))
+        if (InputHandlerService.Current.GetClearAction())
         {
-            ClearCanvas(Color.white);
+            ClearCanvas();
             ClearAllStrokes();
             hasPrevUV = false;
             holderPlane.SetActive(true);
+            paintAmount = MaxPaintAmount;
             return;
         }
-        if (Input.GetKeyDown(buildKey))
+        if (InputHandlerService.Current.GetStartAction())
         {
             Build3DLines();
             hasPrevUV = false;
             holderPlane.SetActive(false);
             return;
         }
-        if (Input.GetKeyDown(KeyCode.A))
+        if (InputHandlerService.Current.GetDecreaseBrushSizeAction())
         {
             if (brushRadius > 0.01f)
                 brushRadius -= 0.01f;
         }
-        if (Input.GetKeyDown(KeyCode.D))
+        if (InputHandlerService.Current.GetIncreaseBrushSizeAction())
         {
             if (brushRadius < 0.25f)
                 brushRadius += 0.01f;
         }
 
-        Ray ray = targetCamera.ScreenPointToRay(Input.mousePosition);
+        Ray ray = targetCamera.ScreenPointToRay(InputHandlerService.Current.GetPointerPosition());
         if (Physics.Raycast(ray, out RaycastHit hit, maxDistance) && hit.collider.gameObject == canvasObject)
         {
             Vector2 currentUV = hit.textureCoord;
             indicator.gameObject.SetActive(true);
             indicator.UpdateIndicator(hit, currentUV, brushRadius, canvasObject);
-            if (!Input.GetMouseButton(0) || paintAmount <= 0f)
+            Debug.Log(currentUV);
+            if (!InputHandlerService.Current.GetDrawAction() || paintAmount <= 0f)
             {
                 FinishStroke();
                 hasPrevUV = false;
@@ -415,13 +417,13 @@ public class Brush : MonoBehaviour
         RenderTexture.ReleaseTemporary(temp);
     }
 
-    public void ClearCanvas(Color clearColor)
+    public void ClearCanvas()
     {
         if (canvasRT == null) return;
 
         RenderTexture prevActive = RenderTexture.active;
         RenderTexture.active = canvasRT;
-        GL.Clear(true, true, clearColor);
+        GL.Clear(true, true, planeColor);
         RenderTexture.active = prevActive;
     }
 }
