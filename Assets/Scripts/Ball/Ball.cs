@@ -25,7 +25,8 @@ public class Ball : MonoBehaviour
     private void ResetBallPosition()
     {
         gameObject.transform.position = initialPosition;
+        gameObject.transform.rotation = Quaternion.identity;
         rb.velocity = Vector3.zero;
-        Debug.Log("OVDE");
+        rb.angularVelocity = Vector3.zero;
     }
 }

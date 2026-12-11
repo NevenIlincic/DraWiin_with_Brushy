@@ -356,7 +356,7 @@ public class Brush : MonoBehaviour
 
         lr.Simplify(0.005f);
 
-        AddColliders(go, lr, width * 0.7f, color);
+        AddColliders(go, lr, width * 0.5f, color);
         builtLines.Add(go);
     }
 
