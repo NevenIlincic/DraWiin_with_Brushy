@@ -19,14 +19,12 @@ public class LevelController : MonoBehaviour
         {
             singlePipe.OnCompleted += OnPipeCompleted;
         }
+
     }
 
     private void Update()
     {
-        if (InputHandlerService.Current.GetClearAction())
-        {
-            ResetCounter();
-        }
+        HandleInputs();
     }
 
     private void OnDestroy()
@@ -35,6 +33,7 @@ public class LevelController : MonoBehaviour
         {
             singlePipe.OnCompleted -= OnPipeCompleted;
         }
+
     }
 
     private void OnPipeCompleted()
@@ -49,5 +48,13 @@ public class LevelController : MonoBehaviour
     private void ResetCounter()
     {
         numCompletedPipes = 0;
+    }
+
+    private void HandleInputs()
+    {
+        if (InputHandlerService.Current.GetClearAction())
+        {
+            ResetCounter();
+        }
     }
 }

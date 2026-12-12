@@ -48,6 +48,8 @@ public class Brush : MonoBehaviour
     [SerializeField] private Color brushColorGreen = Color.green;
     [SerializeField] private Color planeColor = Color.gray;
 
+    [SerializeField] private PauseMenuController pauseMenuController;
+
     //Wii LEDs
     private ActivatedLEDs activatedLeds = ActivatedLEDs.Four;
     private class Stroke
@@ -133,6 +135,8 @@ public class Brush : MonoBehaviour
 
     private void Update()
     {
+        if (pauseMenuController.IsGamePaused()) { return; }
+
         if (InputHandlerService.Current.GetClearAction())
         {
             ClearCanvas();

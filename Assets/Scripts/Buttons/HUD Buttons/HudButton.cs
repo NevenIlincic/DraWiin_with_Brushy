@@ -1,10 +1,24 @@
 using Cinemachine;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum HudButtonType
+{
+    Resume,
+    Exit,
+    ChangeInputMode,
+    WiiRemoteINputMode,
+    MouseKeyboardInputMode,
+    Back
+}
+
+
 public abstract class HudButton : MonoBehaviour
 {
+    public event Action<HudButtonType> OnButtonPressed;
+    private void TriggerOnButtonPressed(HudButtonType type) => OnButtonPressed?.Invoke(type);
 
     [SerializeField] private Camera targetCamera;
     [SerializeField] private float maxDistance = 1000f;
@@ -18,6 +32,8 @@ public abstract class HudButton : MonoBehaviour
     [Header("Background Sprite")]
     [SerializeField] protected GameObject enabledBackgroundGameObject;
     [SerializeField] protected GameObject disabledBackgroundGameObject;
+
+    [SerializeField] protected HudButtonType buttonType = HudButtonType.Resume;
 
     private Animator backgroundAnimator;
 
@@ -34,10 +50,7 @@ public abstract class HudButton : MonoBehaviour
     {
         CheckIsHovered();
         UpdateScaleLerp();
-        if (InputHandlerService.Current.GetConfirmButtonAction() && isHovered)
-        {
-            Interact();
-        }
+        HandleInputs();
     }
 
     private void CheckIsHovered()
@@ -75,9 +88,20 @@ public abstract class HudButton : MonoBehaviour
         transform.localScale = Vector3.Lerp(
             transform.localScale,
             targetScale,
-            1f - Mathf.Exp(-lerpSpeed * Time.deltaTime)
+            1f - Mathf.Exp(-lerpSpeed * Time.unscaledDeltaTime)
         );
     }
 
-    protected abstract void Interact();
+    protected virtual void Interact()
+    {
+        TriggerOnButtonPressed(buttonType);
+    }
+
+    private void HandleInputs()
+    {
+        if (InputHandlerService.Current.GetConfirmButtonAction() && isHovered)
+        {
+            Interact();
+        }
+    }
 }
