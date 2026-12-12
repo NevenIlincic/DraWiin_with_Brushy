@@ -3,6 +3,7 @@ using System.Collections;
 using WiimoteApi;
 using System.Threading;
 using System.Threading.Tasks;
+using System;
 
 /* 
  * HOW TO SET UP
@@ -39,6 +40,21 @@ public class InputManager : MonoBehaviour {
 
     // ---------------------------------------------------------------------------------------------
 
+
+    // --- MOJE PROMENLJIVE ---
+
+    private bool isWiiRemoteConnectedSignalSent = false;
+    private bool isWiiRemoteDisconnectedSignalSent = false;
+
+    public static event Action OnWiiRemoteConnected;
+    public static event Action OnWiiRemoteDisconnected;
+
+    public static bool isWiiRemoteConnected = false;
+
+    private void TriggerOnWiiRemoteConnected() => OnWiiRemoteConnected?.Invoke();
+    private void TriggerOnWiiRemoteDisconnected() => OnWiiRemoteDisconnected?.Invoke();
+    // ------------------------------------------------------------------
+
     private void Awake() {
         getButton = GetComponent<WiimoteGetButton>();
     }
@@ -54,9 +70,21 @@ public class InputManager : MonoBehaviour {
         if(!WiimoteManager.HasWiimote()) {
             Debug.Log("Finding wiimote...");
             if(!FindWiimote())
+                if (!isWiiRemoteDisconnectedSignalSent)
+                {
+                    isWiiRemoteDisconnectedSignalSent = true;
+                    isWiiRemoteConnected = false;
+                    TriggerOnWiiRemoteDisconnected();
+                }
                 return; // Exit if no wiimote found
         }
         wiimote = WiimoteManager.Wiimotes[0];
+        if (!isWiiRemoteConnectedSignalSent)
+        {
+            isWiiRemoteConnectedSignalSent = true;
+            isWiiRemoteConnected = true;
+            TriggerOnWiiRemoteConnected();
+        }
 
         if(GetWiimoteButtonDown(Button.One))
             Debug.Log("test");
@@ -196,7 +224,6 @@ public class InputManager : MonoBehaviour {
             wiimote.SetupIRCamera(IRDataType.BASIC);
 
             Debug.Log("Wiimote found and set up");
-            Signals.TriggerOnWiiRemoteConnected();
             return true;
         } else {
             wiimote = null;

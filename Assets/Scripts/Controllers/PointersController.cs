@@ -4,13 +4,19 @@ using UnityEngine;
 
 public class PointersController : MonoBehaviour
 {
-
     [SerializeField] private GameObject pointersGameObject;
+    private void Update()
+    {
+
+        pointersGameObject.transform.position = InputHandlerService.Current.GetPointerPosition();
+
+    }
     private void Start()
     {
-        if (GameSettings.selectedInputMode == InputMode.MouseKeyboard)
-        {
-            pointersGameObject.SetActive(false);
-        }
+        Cursor.visible = false;
+        //if (GameSettings.selectedInputMode == InputMode.MouseKeyboard)
+        //{
+        //    pointersGameObject.SetActive(false);
+        //}
     }
 }

@@ -1,0 +1,15 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class MouseKeyboardInputModeButton : HudButton
+{
+   
+    protected override void Interact()
+    {
+        if (GameSettings.selectedInputMode != InputMode.MouseKeyboard)
+        {
+            InputHandlerService.SetInputMode(InputMode.MouseKeyboard);
+        }
+    }
+}

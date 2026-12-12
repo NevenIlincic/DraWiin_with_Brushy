@@ -124,11 +124,11 @@ public class Brush : MonoBehaviour
         if (targetCamera == null)
             targetCamera = Camera.main;
         ClearCanvas();
-        Signals.OnWiiRemoteConnected += OnWiiRemoteConnected;
+        InputManager.OnWiiRemoteConnected += OnWiiRemoteConnected;
     }
     private void OnDestroy()
     {
-        Signals.OnWiiRemoteConnected -= OnWiiRemoteConnected;
+        InputManager.OnWiiRemoteConnected -= OnWiiRemoteConnected;
     }
 
     private void Update()
