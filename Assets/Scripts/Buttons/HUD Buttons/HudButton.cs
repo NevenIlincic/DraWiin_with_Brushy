@@ -11,7 +11,11 @@ public enum HudButtonType
     ChangeInputMode,
     WiiRemoteINputMode,
     MouseKeyboardInputMode,
-    Back
+    Back,
+    Start,
+    Controls,
+    LevelSelection,
+    Level
 }
 
 

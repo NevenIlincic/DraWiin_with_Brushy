@@ -1,10 +1,13 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PauseMenuController : MonoBehaviour
 {
     private bool isGamePaused = false;
+    [SerializeField] private float delay = 0.1f;
 
     [SerializeField] private CameraController cameraController;
     [SerializeField] private GameObject uiRect;
@@ -93,13 +96,19 @@ public class PauseMenuController : MonoBehaviour
         switch (buttonType)
         {
             case HudButtonType.Resume:
-                ResumeGame();
+                this.StartWithDelay(ResumeGame, delay);
                 break;
             case HudButtonType.ChangeInputMode:
-                ShowInputModesButtons();
+                this.StartWithDelay(ShowInputModesButtons, delay);
                 break;
             case HudButtonType.Back:
-                ShowMainPauseMenuButtons();
+                this.StartWithDelay(ShowMainPauseMenuButtons, delay);
+                //ShowMainPauseMenuButtons();
+                break;
+            case HudButtonType.Exit:
+                Time.timeScale = 1.0f;
+                this.StartWithDelay(ShowMainMenu, delay);
+                //ShowMainMenu();
                 break;
         }
     }
@@ -114,6 +123,9 @@ public class PauseMenuController : MonoBehaviour
         HidePauseMenu();
         Time.timeScale = 1.0f;
     }
+
+
+
     private void ShowInputModesButtons()
     {
         openedPausedMenuButtonsHolder.SetActive(false);
@@ -125,4 +137,20 @@ public class PauseMenuController : MonoBehaviour
         openedPausedMenuButtonsHolder.SetActive(true);
         inputModesButtonsHolder.SetActive(false);
     }
+
+    private void ShowMainMenu()
+    {
+        SceneManager.LoadScene("Main Menu");
+    }
+
+    //private void StartWithDelay(Action action)
+    //{
+    //    StartCoroutine(FunctionDelay(action));
+    //}
+
+    //private IEnumerator FunctionDelay(Action action)
+    //{
+    //    yield return new WaitForSecondsRealtime(delay);
+    //    action?.Invoke();
+    //}
 }
