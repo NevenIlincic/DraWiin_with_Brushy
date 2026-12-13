@@ -15,6 +15,7 @@ public class PauseMenuController : MonoBehaviour
     [Header("Pause Menu Buttons")]
     [SerializeField] private GameObject openedPausedMenuButtonsHolder;
     [SerializeField] private GameObject inputModesButtonsHolder;
+    [SerializeField] private GameObject controlsButtonsHolder;
     [SerializeField] private List<HudButton> pauseMenuButtons;
 
     public bool IsGamePaused()
@@ -110,6 +111,9 @@ public class PauseMenuController : MonoBehaviour
                 this.StartWithDelay(ShowMainMenu, delay);
                 //ShowMainMenu();
                 break;
+            case HudButtonType.Controls:
+                this.StartWithDelay(ShowControlsMenu, delay);
+                break;
         }
     }
 
@@ -130,11 +134,20 @@ public class PauseMenuController : MonoBehaviour
     {
         openedPausedMenuButtonsHolder.SetActive(false);
         inputModesButtonsHolder.SetActive(true);
+        controlsButtonsHolder.SetActive(false);
     }
 
     private void ShowMainPauseMenuButtons()
     {
         openedPausedMenuButtonsHolder.SetActive(true);
+        inputModesButtonsHolder.SetActive(false);
+        controlsButtonsHolder.SetActive(false);
+    }
+
+    private void ShowControlsMenu()
+    {
+        controlsButtonsHolder.SetActive(true);
+        openedPausedMenuButtonsHolder.SetActive(false);
         inputModesButtonsHolder.SetActive(false);
     }
 

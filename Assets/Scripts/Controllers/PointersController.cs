@@ -11,6 +11,10 @@ public class PointersController : MonoBehaviour
         pointersGameObject.transform.position = InputHandlerService.Current.GetPointerPosition();
 
     }
+    private void Awake()
+    {
+        DontDestroyOnLoad(pointersGameObject);
+    }
     private void Start()
     {
         Cursor.visible = false;

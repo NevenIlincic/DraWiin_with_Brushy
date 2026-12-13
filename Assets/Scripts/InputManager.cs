@@ -180,7 +180,7 @@ public class InputManager : MonoBehaviour {
             }
             pointer.rotation = GetPointerRotation(irAnchors[0].localPosition, irAnchors[1].localPosition);
         } else {
-            foreach(RectTransform anchor in irAnchors)
+            foreach (RectTransform anchor in irAnchors)
                 anchor.gameObject.SetActive(false);
             pointer.transform.rotation = Quaternion.identity;
         }

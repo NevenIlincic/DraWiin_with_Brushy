@@ -20,6 +20,7 @@ public class Brush : MonoBehaviour
     [SerializeField] private GameObject canvasObject;
     private bool hasPrevUV;
     private Vector2 prevUV;
+    private bool areLinesBuilt = false;
 
     [SerializeField] private float maxDistance = 100f;
 
@@ -139,6 +140,7 @@ public class Brush : MonoBehaviour
 
         if (InputHandlerService.Current.GetClearAction())
         {
+            areLinesBuilt = false;
             ClearCanvas();
             ClearAllStrokes();
             hasPrevUV = false;
@@ -148,9 +150,16 @@ public class Brush : MonoBehaviour
         }
         if (InputHandlerService.Current.GetStartAction())
         {
-            Build3DLines();
-            hasPrevUV = false;
-            holderPlane.SetActive(false);
+            if (!areLinesBuilt)
+            {
+                areLinesBuilt = true;
+                Build3DLines();
+            }
+            else
+            {
+                hasPrevUV = false;
+                holderPlane.SetActive(false);
+            }
             return;
         }
         if (InputHandlerService.Current.GetDecreaseBrushSizeAction())
@@ -164,12 +173,15 @@ public class Brush : MonoBehaviour
                 brushRadius += 0.01f;
         }
 
+      
         Ray ray = targetCamera.ScreenPointToRay(InputHandlerService.Current.GetPointerPosition());
         if (Physics.Raycast(ray, out RaycastHit hit, maxDistance) && hit.collider.gameObject == canvasObject)
         {
             Vector2 currentUV = hit.textureCoord;
             indicator.gameObject.SetActive(true);
             indicator.UpdateIndicator(hit, currentUV, brushRadius, canvasObject);
+
+            if (areLinesBuilt) { return; }
 
             if (!InputHandlerService.Current.GetDrawAction() || paintAmount <= 0f)
             {
