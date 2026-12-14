@@ -12,15 +12,19 @@ public class CameraController : MonoBehaviour
     [SerializeField] private int activeCameraPriorityValue = 10;
     [SerializeField] private int inactiveCameraPriorityValue = 5;
 
+    [SerializeField] private bool isPausedAtStart = true;
+
     private bool isCanvasCameraMode = true;
 
     private void Start()
     {
         SwitchToCanvasCamera();
+        GameSettings.isGamePaused = isPausedAtStart;
     }
 
     private void Update()
     {
+        if (GameSettings.isGamePaused) { return; }
         if (InputHandlerService.Current.GetSwitchToCanvasCameraButton())
         {
             SwitchToCanvasCamera();

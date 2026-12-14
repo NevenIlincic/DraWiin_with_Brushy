@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
+using WiimoteApi;
 
 public abstract class InputHandler
 {
@@ -15,4 +17,15 @@ public abstract class InputHandler
     public abstract Vector3 GetPointerPosition();
     public abstract bool GetOpenPauseMenuAction();
     public abstract bool GetConfirmButtonAction();
+
+    public abstract bool GetUpAction();
+    public abstract bool GetDownAction();
+    public abstract bool GetLeftAction();
+    public abstract bool GetRightAction();
+
+
+    public bool GetSwitchNavigationMode()
+    {
+        return GetStartAction();
+    }
 }

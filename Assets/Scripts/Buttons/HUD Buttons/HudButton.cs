@@ -22,12 +22,15 @@ public enum HudButtonType
 public abstract class HudButton : MonoBehaviour
 {
     public event Action<HudButtonType> OnButtonPressed;
+    public event Action<int> OnButtonHovered;
     private void TriggerOnButtonPressed(HudButtonType type) => OnButtonPressed?.Invoke(type);
+    private void TriggerOnButtonHovered(int index) => OnButtonHovered?.Invoke(index);
 
     [SerializeField] private Camera targetCamera;
     [SerializeField] private float maxDistance = 1000f;
 
     private bool isHovered = false;
+    private bool isSelected = false;
     private Vector3 initialScale;
     [SerializeField] private float hoverScaleMultiplier = 1.25f;
     [SerializeField] private float lerpSpeed = 10f;
@@ -38,6 +41,8 @@ public abstract class HudButton : MonoBehaviour
     [SerializeField] protected GameObject disabledBackgroundGameObject;
 
     [SerializeField] protected HudButtonType buttonType = HudButtonType.Resume;
+
+    [SerializeField] private int buttonIndex = 0;
 
     private Animator backgroundAnimator;
 
@@ -52,7 +57,10 @@ public abstract class HudButton : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        CheckIsHovered();
+        if (GameSettings.isPrimaryNavigation)
+        {
+            CheckIsHovered();
+        }
         UpdateScaleLerp();
         HandleInputs();
     }
@@ -65,7 +73,8 @@ public abstract class HudButton : MonoBehaviour
             if (!isHovered)
             {
                 isHovered = true;
-                backgroundAnimator.SetTrigger("PlayAnimation");
+                //backgroundAnimator.SetTrigger("PlayAnimation");
+                TriggerOnButtonHovered(buttonIndex);
             }
         }
         else
@@ -73,7 +82,7 @@ public abstract class HudButton : MonoBehaviour
             if(isHovered)
             {
                 isHovered = false;
-                backgroundAnimator.SetTrigger("StopAnimation");
+                //backgroundAnimator.SetTrigger("StopAnimation");
             }
         }
     }
@@ -108,4 +117,18 @@ public abstract class HudButton : MonoBehaviour
             Interact();
         }
     }
+
+    public void SetIsHovered(bool hovered)
+    {
+        isHovered = hovered;
+        //if (isHovered)
+        //{
+        //    backgroundAnimator.SetTrigger("PlayAnimation");
+        //}
+        //else
+        //{
+        //    backgroundAnimator.SetTrigger("StopAnimation");
+        //}
+    }
+
 }

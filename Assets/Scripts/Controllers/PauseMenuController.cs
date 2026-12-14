@@ -6,7 +6,6 @@ using UnityEngine.SceneManagement;
 
 public class PauseMenuController : MonoBehaviour
 {
-    private bool isGamePaused = false;
     [SerializeField] private float delay = 0.1f;
 
     [SerializeField] private CameraController cameraController;
@@ -15,12 +14,16 @@ public class PauseMenuController : MonoBehaviour
     [Header("Pause Menu Buttons")]
     [SerializeField] private GameObject openedPausedMenuButtonsHolder;
     [SerializeField] private GameObject inputModesButtonsHolder;
+    [SerializeField] private GameObject controlsGameObject;
     [SerializeField] private GameObject controlsButtonsHolder;
     [SerializeField] private List<HudButton> pauseMenuButtons;
 
+    [Header("Controllers")]
+    [SerializeField] private KeyButtonSwitchingController keyButtonSwitchingController;
+    [SerializeField] private PointersController pointersController;
     public bool IsGamePaused()
     {
-        return isGamePaused;
+        return GameSettings.isGamePaused;
     }
     private void Update()
     {
@@ -33,6 +36,7 @@ public class PauseMenuController : MonoBehaviour
         {
             button.OnButtonPressed += OnButtonPressed;
         }
+        keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(openedPausedMenuButtonsHolder));
     }
     private void OnDestroy()
     {
@@ -67,7 +71,7 @@ public class PauseMenuController : MonoBehaviour
 
     private void CheckIsGamePaused()
     {
-        if (!isGamePaused)
+        if (!GameSettings.isGamePaused)
         {
             ShowPauseMenu();
         }
@@ -79,15 +83,18 @@ public class PauseMenuController : MonoBehaviour
 
     private void HidePauseMenu()
     {
-        isGamePaused = false;
+        GameSettings.isGamePaused = false;
+        GameSettings.isPrimaryNavigation = true;
+        pointersController.SetPointerVisibility(true);
         uiRect.SetActive(false);
         openedPausedMenuButtonsHolder.SetActive(false);
         inputModesButtonsHolder.SetActive(false);
+        controlsGameObject.SetActive(false);
     }
     private void ShowPauseMenu()
     {
         Time.timeScale = 0f;
-        isGamePaused = true;
+        GameSettings.isGamePaused = true;
         uiRect.SetActive(true);
         openedPausedMenuButtonsHolder.SetActive(true);
     }
@@ -132,23 +139,29 @@ public class PauseMenuController : MonoBehaviour
 
     private void ShowInputModesButtons()
     {
-        openedPausedMenuButtonsHolder.SetActive(false);
         inputModesButtonsHolder.SetActive(true);
-        controlsButtonsHolder.SetActive(false);
+        openedPausedMenuButtonsHolder.SetActive(false);
+        controlsGameObject.SetActive(false);
+
+        keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(inputModesButtonsHolder));
     }
 
     private void ShowMainPauseMenuButtons()
     {
         openedPausedMenuButtonsHolder.SetActive(true);
         inputModesButtonsHolder.SetActive(false);
-        controlsButtonsHolder.SetActive(false);
+        controlsGameObject.SetActive(false);
+
+        keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(openedPausedMenuButtonsHolder));
     }
 
     private void ShowControlsMenu()
     {
-        controlsButtonsHolder.SetActive(true);
+        controlsGameObject.SetActive(true);
         openedPausedMenuButtonsHolder.SetActive(false);
         inputModesButtonsHolder.SetActive(false);
+
+        keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(controlsButtonsHolder));
     }
 
     private void ShowMainMenu()

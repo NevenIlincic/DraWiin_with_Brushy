@@ -149,51 +149,59 @@ public class InputManager : MonoBehaviour {
         // ---
 
         #region Pointer
-
-        // Pointer anchors and rotation
-        if(pointerRotate) {
-            if(irAnchors.Length < 2) {
-                Debug.LogError("IR anchors not found");
-                return;
-            }
-
-            foreach(RectTransform anchor in irAnchors)
-                anchor.gameObject.SetActive(true);
-            
-            float[,] ir = wiimote.Ir.GetProbableSensorBarIR();
-            /*string output = "";
-            for(int i = 0; i < ir.Length; i++) {
-                output += "{" + ir + "}\n";
-            }
-            Debug.Log(output);*/
-
-            for(int i = 0; i < 2; i++) {
-                float x = ir[i, 0] / 1023f;
-                float y = ir[i, 1] / 767f;
-                if(x == -1 || y == -1) {
-                    irAnchors[i].anchorMin = new Vector2(0, 0);
-                    irAnchors[i].anchorMax = new Vector2(0, 0);
+        if (GameSettings.isPrimaryNavigation)
+        {
+            // Pointer anchors and rotation
+            if (pointerRotate)
+            {
+                if (irAnchors.Length < 2)
+                {
+                    Debug.LogError("IR anchors not found");
+                    return;
                 }
 
-                irAnchors[i].anchorMin = new Vector2(x, y);
-                irAnchors[i].anchorMax = new Vector2(x, y);
+                foreach (RectTransform anchor in irAnchors)
+                    anchor.gameObject.SetActive(true);
+
+                float[,] ir = wiimote.Ir.GetProbableSensorBarIR();
+                /*string output = "";
+                for(int i = 0; i < ir.Length; i++) {
+                    output += "{" + ir + "}\n";
+                }
+                Debug.Log(output);*/
+
+                for (int i = 0; i < 2; i++)
+                {
+                    float x = ir[i, 0] / 1023f;
+                    float y = ir[i, 1] / 767f;
+                    if (x == -1 || y == -1)
+                    {
+                        irAnchors[i].anchorMin = new Vector2(0, 0);
+                        irAnchors[i].anchorMax = new Vector2(0, 0);
+                    }
+
+                    irAnchors[i].anchorMin = new Vector2(x, y);
+                    irAnchors[i].anchorMax = new Vector2(x, y);
+                }
+                pointer.rotation = GetPointerRotation(irAnchors[0].localPosition, irAnchors[1].localPosition);
             }
-            pointer.rotation = GetPointerRotation(irAnchors[0].localPosition, irAnchors[1].localPosition);
-        } else {
-            foreach (RectTransform anchor in irAnchors)
-                anchor.gameObject.SetActive(false);
-            pointer.transform.rotation = Quaternion.identity;
+            else
+            {
+                foreach (RectTransform anchor in irAnchors)
+                    anchor.gameObject.SetActive(false);
+                pointer.transform.rotation = Quaternion.identity;
+            }
+
+            // Pointer
+            Vector2 pointerPos;
+            if (pointerSmoothing)
+                pointerPos = StabilizePointerPos(pointer.anchorMax, new Vector2(wiimote.Ir.GetPointingPosition()[0], wiimote.Ir.GetPointingPosition()[1])); // Smoothed
+            else
+                pointerPos = new Vector2(wiimote.Ir.GetPointingPosition()[0], wiimote.Ir.GetPointingPosition()[1]); // Unsmoothed
+            pointer.anchorMin = new Vector2(pointerPos[0], pointerPos[1]);
+            pointer.anchorMax = new Vector2(pointerPos[0], pointerPos[1]);
+
         }
-
-        // Pointer
-        Vector2 pointerPos;
-        if(pointerSmoothing)
-            pointerPos = StabilizePointerPos(pointer.anchorMax, new Vector2(wiimote.Ir.GetPointingPosition()[0], wiimote.Ir.GetPointingPosition()[1])); // Smoothed
-        else
-            pointerPos = new Vector2(wiimote.Ir.GetPointingPosition()[0], wiimote.Ir.GetPointingPosition()[1]); // Unsmoothed
-        pointer.anchorMin = new Vector2(pointerPos[0], pointerPos[1]);
-        pointer.anchorMax = new Vector2(pointerPos[0], pointerPos[1]);
-
         #endregion
 
         // ---
@@ -319,6 +327,18 @@ public class InputManager : MonoBehaviour {
     /// </summary>
     /// <param name="basePos">The pointer's current position</param>
     /// <param name="newPos">The position the pointer is attempting to go towards</param>
+    /// 
+    public static Vector3 StabilizePointersPosStatic(Vector3 basePos, Vector3 newPos)
+    {
+        float distance = (newPos - basePos).magnitude;
+
+        if (distance < 0.03f)
+            return Vector2.Lerp(basePos, newPos, 0.3f);
+        else if (distance < 0.05f)
+            return Vector2.Lerp(basePos, newPos, 0.7f);
+        return newPos;
+    }
+
     private Vector3 StabilizePointerPos(Vector3 basePos, Vector3 newPos) {
         float distance = (newPos - basePos).magnitude;
 

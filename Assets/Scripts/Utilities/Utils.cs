@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public static class Utils
@@ -21,5 +22,11 @@ public static class Utils
     {
         yield return new WaitForSecondsRealtime(delay);
         action?.Invoke();
+    }
+
+
+    public static HudButton[] GetHudButtons(GameObject buttonsHolder)
+    {
+        return buttonsHolder.GetComponentsInChildren<HudButton>().Where(button => button.gameObject != buttonsHolder.gameObject).ToArray();
     }
 }

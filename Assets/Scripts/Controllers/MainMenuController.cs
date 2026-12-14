@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class MainMenuController : MonoBehaviour
@@ -10,8 +11,15 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private GameObject mainMenuButtonsHolder;
     [SerializeField] private GameObject inputModesButtonsHolder;
     [SerializeField] private GameObject levelSelectionButtonsHolder;
+
+    [SerializeField] private GameObject controlsButtonsHolder;
     [SerializeField] private GameObject controlsGameObject;
+
     [SerializeField] private List<HudButton> menuButtons;
+
+    [Header("Controllers")]
+    [SerializeField] private KeyButtonSwitchingController keyButtonSwitchingController;
+    [SerializeField] private PointersController pointersController;
     // Start is called before the first frame update
     void Start()
     {
@@ -19,6 +27,12 @@ public class MainMenuController : MonoBehaviour
         {
             button.OnButtonPressed += OnButtonPressed;
         }
+
+        if (!GameSettings.isPrimaryNavigation)
+        {
+            pointersController.SetPointerVisibility(false);
+        }
+        keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(mainMenuButtonsHolder));
     }
 
     private void OnDestroy()
@@ -68,6 +82,8 @@ public class MainMenuController : MonoBehaviour
         levelSelectionButtonsHolder.SetActive(false);
         mainMenuButtonsHolder.SetActive(false);
         controlsGameObject.SetActive(false);
+
+        keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(inputModesButtonsHolder));
     }
 
     private void ShowLevelSelectionMenu()
@@ -76,6 +92,8 @@ public class MainMenuController : MonoBehaviour
         inputModesButtonsHolder.SetActive(false);
         mainMenuButtonsHolder.SetActive(false);
         controlsGameObject.SetActive(false);
+
+        keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(levelSelectionButtonsHolder));
     }
 
     private void ShowMainMenu()
@@ -84,6 +102,8 @@ public class MainMenuController : MonoBehaviour
         levelSelectionButtonsHolder.SetActive(false);
         inputModesButtonsHolder.SetActive(false);
         controlsGameObject.SetActive(false);
+
+        keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(mainMenuButtonsHolder));
     }
 
     private void ShowControlsMenu()
@@ -92,6 +112,8 @@ public class MainMenuController : MonoBehaviour
         mainMenuButtonsHolder.SetActive(false);
         levelSelectionButtonsHolder.SetActive(false);
         inputModesButtonsHolder.SetActive(false);
+
+        keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(controlsButtonsHolder));
     }
 
 }

@@ -19,7 +19,7 @@ public class LevelController : MonoBehaviour
         {
             singlePipe.OnCompleted += OnPipeCompleted;
         }
-
+        GameSettings.isPrimaryNavigation = true;
     }
 
     private void Update()

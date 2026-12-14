@@ -57,4 +57,24 @@ public class MouseKeyboardInputHandler : InputHandler
     {
         return Input.GetKeyDown(KeyCode.Alpha2);
     }
+
+    public override bool GetUpAction()
+    {
+        return Input.GetKeyDown(KeyCode.UpArrow);
+    }
+
+    public override bool GetDownAction()
+    {
+        return Input.GetKeyDown(KeyCode.DownArrow);
+    }
+
+    public override bool GetLeftAction()
+    {
+        return Input.GetKeyDown(KeyCode.LeftArrow);
+    }
+
+    public override bool GetRightAction()
+    {
+        return Input.GetKeyDown(KeyCode.RightArrow);
+    }
 }

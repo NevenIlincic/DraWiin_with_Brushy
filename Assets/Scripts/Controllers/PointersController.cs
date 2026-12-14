@@ -7,10 +7,18 @@ public class PointersController : MonoBehaviour
     [SerializeField] private GameObject pointersGameObject;
     private void Update()
     {
-
-        pointersGameObject.transform.position = InputHandlerService.Current.GetPointerPosition();
+        if (GameSettings.isPrimaryNavigation)
+        {
+            pointersGameObject.transform.position = InputHandlerService.Current.GetPointerPosition();
+        }
 
     }
+
+    public void SetPointerVisibility(bool isVisible)
+    {
+        pointersGameObject.SetActive(isVisible);
+    }
+
     private void Awake()
     {
         DontDestroyOnLoad(pointersGameObject);
