@@ -9,6 +9,8 @@ public class MouseKeyboardInputModeButton : HudButton
     {
         if (GameSettings.selectedInputMode != InputMode.MouseKeyboard)
         {
+            GameSettings.isPrimaryNavigation = true;
+            Signals.TriggerOnSwitchedToMouseKeyboardMode();
             InputHandlerService.SetInputMode(InputMode.MouseKeyboard);
         }
     }

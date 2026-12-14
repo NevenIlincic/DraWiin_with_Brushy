@@ -150,6 +150,8 @@ public class Brush : MonoBehaviour
         }
         if (InputHandlerService.Current.GetStartAction())
         {
+            if (paintAmount == MaxPaintAmount) { return; }
+
             if (!areLinesBuilt)
             {
                 areLinesBuilt = true;
@@ -161,6 +163,7 @@ public class Brush : MonoBehaviour
                 holderPlane.SetActive(false);
             }
             return;
+
         }
         if (InputHandlerService.Current.GetDecreaseBrushSizeAction())
         {

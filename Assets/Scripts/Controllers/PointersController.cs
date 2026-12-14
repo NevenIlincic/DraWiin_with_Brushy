@@ -21,7 +21,14 @@ public class PointersController : MonoBehaviour
 
     private void Awake()
     {
+        Signals.OnSwitchedToMouseKeyboardMode += OnSwitchedToMouseKeyboardMode;
+
         DontDestroyOnLoad(pointersGameObject);
+    }
+
+    private void OnDestroy()
+    {
+        Signals.OnSwitchedToMouseKeyboardMode -= OnSwitchedToMouseKeyboardMode;
     }
     private void Start()
     {
@@ -30,5 +37,10 @@ public class PointersController : MonoBehaviour
         //{
         //    pointersGameObject.SetActive(false);
         //}
+    }
+
+    private void OnSwitchedToMouseKeyboardMode()
+    {
+        SetPointerVisibility(true);
     }
 }
