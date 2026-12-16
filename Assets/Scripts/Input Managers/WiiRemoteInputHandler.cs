@@ -76,4 +76,18 @@ public class WiiRemoteInputHandler : InputHandler
     {
         return InputManager.inputs.GetWiimoteButtonDown(Button.Right);
     }
+
+    public override bool GetSwitchNavigationMode()
+    {
+        return InputManager.inputs.GetWiimoteButtonDown(Button.A);
+    }
+
+    public override bool GetNextTutorialStepButton()
+    {
+        return InputManager.inputs.GetWiimoteButtonDown(Button.Plus);
+    }
+    public override bool GetPreviousTutorialStepButton()
+    {
+        return InputManager.inputs.GetWiimoteButtonDown(Button.Minus);
+    }
 }

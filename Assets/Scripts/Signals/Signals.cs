@@ -11,4 +11,7 @@ public static class Signals
 
     public static event Action OnSwitchedToMouseKeyboardMode;
     public static void TriggerOnSwitchedToMouseKeyboardMode() => OnSwitchedToMouseKeyboardMode?.Invoke();
+
+    public static event Action OnSwitchedToWiiRemoteMode;
+    public static void TriggerOnSwitchedToWiiRemoteMode() => OnSwitchedToWiiRemoteMode?.Invoke();
 }

@@ -77,4 +77,17 @@ public class MouseKeyboardInputHandler : InputHandler
     {
         return Input.GetKeyDown(KeyCode.RightArrow);
     }
+
+    public override bool GetSwitchNavigationMode()
+    {
+        return Input.GetKeyDown(KeyCode.Space);
+    }
+    public override bool GetNextTutorialStepButton()
+    {
+        return Input.GetKeyDown(KeyCode.RightArrow);
+    }
+    public override bool GetPreviousTutorialStepButton()
+    {
+        return Input.GetKeyDown(KeyCode.LeftArrow);
+    }
 }

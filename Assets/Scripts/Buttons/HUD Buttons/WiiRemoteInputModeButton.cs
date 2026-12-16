@@ -31,6 +31,7 @@ public class WiiRemoteInputModeButton : HudButton
         if (GameSettings.selectedInputMode != InputMode.WiiRemote)
         {
             InputHandlerService.SetInputMode(InputMode.WiiRemote);
+            Signals.TriggerOnSwitchedToWiiRemoteMode();
         }
     }
 

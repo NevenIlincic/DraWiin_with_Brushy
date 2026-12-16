@@ -23,9 +23,9 @@ public abstract class InputHandler
     public abstract bool GetLeftAction();
     public abstract bool GetRightAction();
 
+    public abstract bool GetSwitchNavigationMode();
 
-    public bool GetSwitchNavigationMode()
-    {
-        return GetStartAction();
-    }
+    public abstract bool GetNextTutorialStepButton();
+    public abstract bool GetPreviousTutorialStepButton();
+
 }
