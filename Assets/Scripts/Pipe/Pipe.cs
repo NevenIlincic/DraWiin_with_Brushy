@@ -8,6 +8,13 @@ public class Pipe : MonoBehaviour
     [SerializeField] private string ballTag;
     private bool isCompleted = false;
 
+    [Header("Renderers")]
+    [SerializeField] private MeshRenderer pipeMeshRenderer;
+
+    [Header("Materials")]
+    [SerializeField] private Material notCompletedMaterial;
+    [SerializeField] private Material completedMaterial;
+
     public event Action OnCompleted;
     private void TriggerOnCompleted() => OnCompleted?.Invoke();
 
@@ -17,10 +24,19 @@ public class Pipe : MonoBehaviour
         {
             if (!isCompleted)
             {
-                Debug.Log(ballTag);
                 isCompleted = true;
+                pipeMeshRenderer.material = completedMaterial;
                 TriggerOnCompleted();
             }
+        }
+    }
+
+    private void Update()
+    {
+        if (InputHandlerService.Current.GetClearAction())
+        {
+            pipeMeshRenderer.material = notCompletedMaterial;
+            isCompleted = false;
         }
     }
 }

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class BrushColorPicker : MonoBehaviour
 {
@@ -11,6 +12,10 @@ public class BrushColorPicker : MonoBehaviour
     [SerializeField] private float maxDistance = 1000f;
     [SerializeField] private float hoverScaleMultiplier = 1.25f;
     [SerializeField] private float lerpSpeed = 10f;
+
+    [Header("Paint Amount Indicator")]
+    [SerializeField] private Image sliderBackgroundImage;
+    [SerializeField] private Image sliderFrontImage;
 
     private bool isHovered = false;
 
@@ -38,8 +43,11 @@ public class BrushColorPicker : MonoBehaviour
     public void SetColor()
     {
         if (brushMat != null)
+        {
             //brushMat.SetColor("_BrushColor", currentColor);
             brush.SetBrushColor(currentColor);
+            SetSliderColor();
+        }
     }
 
     private void CheckIsHovered()
@@ -70,5 +78,20 @@ public class BrushColorPicker : MonoBehaviour
             targetScale,
             1f - Mathf.Exp(-lerpSpeed * Time.deltaTime)
         );
+    }
+
+    private void SetSliderColor()
+    {
+        Color color = currentColor;
+        if (sliderBackgroundImage != null)
+        {
+            color.a = 0.5f;
+            sliderBackgroundImage.color = color;
+        }
+        if (sliderFrontImage != null)
+        {
+            color.a = 1f;
+            sliderFrontImage.color = color;
+        }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 enum ActivatedLEDs
 {
@@ -49,7 +50,12 @@ public class Brush : MonoBehaviour
     [SerializeField] private Color brushColorGreen = Color.green;
     [SerializeField] private Color planeColor = Color.gray;
 
+    [Header("Controllers")]
     [SerializeField] private PauseMenuController pauseMenuController;
+
+    [Header("Slider")]
+    [SerializeField] private Slider paintAmountSliderIndicator;
+    [SerializeField] private GameObject fillArea;
 
     //Wii LEDs
     private ActivatedLEDs activatedLeds = ActivatedLEDs.Four;
@@ -124,6 +130,14 @@ public class Brush : MonoBehaviour
     private void Awake()
     {
         paintAmount = MaxPaintAmount;
+        //amount slider
+        if (GameSettings.selectedInputMode == InputMode.WiiRemote)
+        {
+            paintAmountSliderIndicator.gameObject.SetActive(false);
+        }
+        paintAmountSliderIndicator.maxValue = MaxPaintAmount;
+        paintAmountSliderIndicator.value = MaxPaintAmount;
+        //
         if (targetCamera == null)
             targetCamera = Camera.main;
         ClearCanvas();
@@ -146,6 +160,7 @@ public class Brush : MonoBehaviour
             hasPrevUV = false;
             holderPlane.SetActive(true);
             paintAmount = MaxPaintAmount;
+            paintAmountSliderIndicator.value = MaxPaintAmount;
             return;
         }
         if (InputHandlerService.Current.GetStartAction())
@@ -199,9 +214,14 @@ public class Brush : MonoBehaviour
                 return;
             }
             paintAmount -= brushRadius;
+            paintAmountSliderIndicator.value = paintAmount;
             if (GameSettings.selectedInputMode == InputMode.WiiRemote)
             {
                 CheckLedLights();
+            }
+            else
+            {
+                CheckPaintAmountIndicator();
             }
 
             AddStrokePoint(hit.point - hit.normal * behindDistance, currentUV);
@@ -459,6 +479,8 @@ public class Brush : MonoBehaviour
     {
         if (canvasRT == null) return;
 
+        fillArea.gameObject.SetActive(true);
+
         RenderTexture prevActive = RenderTexture.active;
         RenderTexture.active = canvasRT;
         GL.Clear(true, true, planeColor);
@@ -475,6 +497,7 @@ public class Brush : MonoBehaviour
         InputManager.wiimote.SendPlayerLED(true, true, true, true);
     }
 
+    /// PAINT AMOUNT
     private void CheckLedLights()
     {
         int brushPercentage = Mathf.RoundToInt((paintAmount / MaxPaintAmount) * 100f);
@@ -526,5 +549,21 @@ public class Brush : MonoBehaviour
         }
     }
 
-
+    private void CheckPaintAmountIndicator()
+    {
+        if (paintAmount <= 0)
+        {
+            if (fillArea.activeSelf)
+            {
+                fillArea.gameObject.SetActive(false);
+            }
+        }
+        else
+        {
+            if (!fillArea.activeSelf)
+            {
+                fillArea.gameObject.SetActive(true);
+            }
+        }
+    }
 }
