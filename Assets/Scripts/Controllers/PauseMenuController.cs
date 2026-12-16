@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 
 public class PauseMenuController : MonoBehaviour
 {
+
     [SerializeField] private float delay = 0.1f;
 
     [SerializeField] private CameraController cameraController;
@@ -16,15 +17,25 @@ public class PauseMenuController : MonoBehaviour
     [SerializeField] private GameObject inputModesButtonsHolder;
     [SerializeField] private GameObject controlsGameObject;
     [SerializeField] private GameObject controlsButtonsHolder;
+    [SerializeField] private GameObject completedLevelMenuButtonsHolder;
     [SerializeField] private List<HudButton> pauseMenuButtons;
+
+    [SerializeField] private NextLevelButton nextLevelButton;
 
     [Header("Controllers")]
     [SerializeField] private KeyButtonSwitchingController keyButtonSwitchingController;
     [SerializeField] private PointersController pointersController;
+    [SerializeField] private LevelController levelController;
     public bool IsGamePaused()
     {
         return GameSettings.isGamePaused;
     }
+
+    public void SetLevelCompleted()
+    {
+
+    }
+
     private void Update()
     {
         HandleInputs();
@@ -50,6 +61,8 @@ public class PauseMenuController : MonoBehaviour
  
         if (InputHandlerService.Current.GetOpenPauseMenuAction())
         {
+            if (levelController.IsLevelCompleted()) { return; }
+
             if (!cameraController.IsCanvasCameraMode())
             {
                 StartCoroutine(OnCameraSwitchedToCanvasMode(0.5f));
@@ -90,13 +103,22 @@ public class PauseMenuController : MonoBehaviour
         openedPausedMenuButtonsHolder.SetActive(false);
         inputModesButtonsHolder.SetActive(false);
         controlsGameObject.SetActive(false);
+        completedLevelMenuButtonsHolder.SetActive(false);
     }
-    private void ShowPauseMenu()
+    public void ShowPauseMenu()
     {
         Time.timeScale = 0f;
         GameSettings.isGamePaused = true;
         uiRect.SetActive(true);
-        openedPausedMenuButtonsHolder.SetActive(true);
+        if (levelController.IsLevelCompleted())
+        {
+            ShowCompletedLevelMenu();
+        }
+        else
+        {
+            ShowMainPauseMenuButtons();
+        }
+        //openedPausedMenuButtonsHolder.SetActive(true);
     }
 
     private void OnButtonPressed(HudButtonType buttonType)
@@ -121,6 +143,9 @@ public class PauseMenuController : MonoBehaviour
             case HudButtonType.Controls:
                 this.StartWithDelay(ShowControlsMenu, delay);
                 break;
+            case HudButtonType.NextLevel:
+                this.StartWithDelay(ChangeToNextLevel, delay);
+                break;
         }
     }
 
@@ -142,6 +167,7 @@ public class PauseMenuController : MonoBehaviour
         inputModesButtonsHolder.SetActive(true);
         openedPausedMenuButtonsHolder.SetActive(false);
         controlsGameObject.SetActive(false);
+        completedLevelMenuButtonsHolder.SetActive(false);
 
         keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(inputModesButtonsHolder));
     }
@@ -151,6 +177,7 @@ public class PauseMenuController : MonoBehaviour
         openedPausedMenuButtonsHolder.SetActive(true);
         inputModesButtonsHolder.SetActive(false);
         controlsGameObject.SetActive(false);
+        completedLevelMenuButtonsHolder.SetActive(false);
 
         keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(openedPausedMenuButtonsHolder));
     }
@@ -160,6 +187,7 @@ public class PauseMenuController : MonoBehaviour
         controlsGameObject.SetActive(true);
         openedPausedMenuButtonsHolder.SetActive(false);
         inputModesButtonsHolder.SetActive(false);
+        completedLevelMenuButtonsHolder.SetActive(false);
 
         keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(controlsButtonsHolder));
     }
@@ -167,6 +195,32 @@ public class PauseMenuController : MonoBehaviour
     private void ShowMainMenu()
     {
         SceneManager.LoadScene("Main Menu");
+    }
+
+    private void ShowCompletedLevelMenu()
+    {
+        completedLevelMenuButtonsHolder.SetActive(true);
+        controlsGameObject.SetActive(false);
+        openedPausedMenuButtonsHolder.SetActive(false);
+        inputModesButtonsHolder.SetActive(false);
+
+        keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(completedLevelMenuButtonsHolder));
+    }
+
+    private void ChangeToNextLevel()
+    {
+        int nextLevel = nextLevelButton.GetNextLevel();
+        switch (nextLevelButton.GetNextLevel())
+        {
+            case 6:
+                int mainMenuSceneIndex = 0;
+                SceneManager.LoadScene(mainMenuSceneIndex);
+                break;
+            default:
+                string nextLevelNameScene = $"Level_{nextLevel}";
+                SceneManager.LoadScene(nextLevelNameScene);
+                break;
+        }
     }
 
     //private void StartWithDelay(Action action)

@@ -15,7 +15,8 @@ public enum HudButtonType
     Start,
     Controls,
     LevelSelection,
-    Level
+    Level,
+    NextLevel
 }
 
 

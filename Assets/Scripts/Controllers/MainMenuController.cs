@@ -23,6 +23,7 @@ public class MainMenuController : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        GameSettings.isGamePaused = false;
         foreach (HudButton button in menuButtons)
         {
             button.OnButtonPressed += OnButtonPressed;

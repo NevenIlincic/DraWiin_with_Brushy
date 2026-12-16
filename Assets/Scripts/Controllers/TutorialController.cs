@@ -22,6 +22,8 @@ public class TutorialController : MonoBehaviour
 
     private void Update()
     {
+        if (GameSettings.isGamePaused) { return; }
+
         if (InputHandlerService.Current.GetPreviousTutorialStepButton())
         {
             HandlePreviousTutorialStep();

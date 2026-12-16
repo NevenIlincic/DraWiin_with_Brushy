@@ -1,15 +1,22 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class LevelController : MonoBehaviour
 {
+    private bool isLevelCompleted = false;
     //[SerializeField] private GameObject ballsHolderGameObject;
     [SerializeField] private GameObject pipesHolderGameObject;
     private Pipe[] pipes;
-
     private int pipesCount;
     private int numCompletedPipes = 0;
+
+    [SerializeField] private int mainMenuSceneIndex = 0;
+
+    [Header("Controllers")]
+    [SerializeField] private CameraController cameraController;
+    [SerializeField] private PauseMenuController pauseMenuController;
 
     private void Start()
     {
@@ -19,7 +26,10 @@ public class LevelController : MonoBehaviour
         {
             singlePipe.OnCompleted += OnPipeCompleted;
         }
+ 
         GameSettings.isPrimaryNavigation = true;
+        GameSettings.isGamePaused = false;
+        Time.timeScale = 1.0f;
     }
 
     private void Update()
@@ -33,7 +43,11 @@ public class LevelController : MonoBehaviour
         {
             singlePipe.OnCompleted -= OnPipeCompleted;
         }
+    }
 
+    public bool IsLevelCompleted()
+    {
+        return isLevelCompleted;
     }
 
     private void OnPipeCompleted()
@@ -41,7 +55,15 @@ public class LevelController : MonoBehaviour
         numCompletedPipes += 1;
         if (numCompletedPipes == pipesCount)
         {
-            Debug.Log("LEVEL PREDJEN!");
+            isLevelCompleted = true;
+            if (!cameraController.IsCanvasCameraMode())
+            {
+                StartCoroutine(OnCameraSwitchedToCanvasMode(0.5f));
+            }
+            else
+            {
+                pauseMenuController.ShowPauseMenu();
+            }
         }
     }
 
@@ -56,5 +78,13 @@ public class LevelController : MonoBehaviour
         {
             ResetCounter();
         }
+    }
+
+    private IEnumerator OnCameraSwitchedToCanvasMode(float delay)
+    {
+        cameraController.SwitchToCanvasCamera();
+        yield return new WaitForSecondsRealtime(delay);
+        pauseMenuController.ShowPauseMenu();
+
     }
 }
