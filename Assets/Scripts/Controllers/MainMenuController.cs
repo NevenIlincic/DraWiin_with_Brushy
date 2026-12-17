@@ -34,6 +34,8 @@ public class MainMenuController : MonoBehaviour
             pointersController.SetPointerVisibility(false);
         }
         keyButtonSwitchingController.SetMenuButtons(Utils.GetHudButtons(mainMenuButtonsHolder));
+
+        AudioManager.Instance.PlayBackgroundMusic();
     }
 
     private void OnDestroy()

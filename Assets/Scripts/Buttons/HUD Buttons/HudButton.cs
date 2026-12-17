@@ -75,6 +75,7 @@ public abstract class HudButton : MonoBehaviour
             {
                 isHovered = true;
                 //backgroundAnimator.SetTrigger("PlayAnimation");
+                AudioManager.Instance.PlayButtonHoverSound();
                 TriggerOnButtonHovered(buttonIndex);
             }
         }
@@ -122,14 +123,10 @@ public abstract class HudButton : MonoBehaviour
     public void SetIsHovered(bool hovered)
     {
         isHovered = hovered;
-        //if (isHovered)
-        //{
-        //    backgroundAnimator.SetTrigger("PlayAnimation");
-        //}
-        //else
-        //{
-        //    backgroundAnimator.SetTrigger("StopAnimation");
-        //}
+        if (isHovered)
+        {
+            AudioManager.Instance.PlayButtonHoverSound();
+        }
     }
 
 }

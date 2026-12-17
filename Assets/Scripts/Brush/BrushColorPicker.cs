@@ -36,6 +36,7 @@ public class BrushColorPicker : MonoBehaviour
         CheckIsHovered();
         if (isHovered && InputHandlerService.Current.GetConfirmButtonAction()) {
             SetColor();
+            AudioManager.Instance.PlayBubblePopSound();
         }
         UpdateScaleLerp();
 
@@ -55,11 +56,18 @@ public class BrushColorPicker : MonoBehaviour
         Ray ray = targetCamera.ScreenPointToRay(InputHandlerService.Current.GetPointerPosition());
         if (Physics.Raycast(ray, out RaycastHit hit, maxDistance) && hit.collider.gameObject == gameObject)
         {
-            isHovered = true;
+            if (!isHovered)
+            {
+                isHovered = true;
+                AudioManager.Instance.PlayButtonHoverSound();
+            }
         }
         else
         {
-            isHovered = false;
+            if (isHovered)
+            {
+                isHovered = false;
+            }
         }
     }
     private void UpdateScaleLerp()

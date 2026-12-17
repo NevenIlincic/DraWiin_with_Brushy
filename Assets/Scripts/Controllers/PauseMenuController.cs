@@ -113,6 +113,7 @@ public class PauseMenuController : MonoBehaviour
         if (levelController.IsLevelCompleted())
         {
             ShowCompletedLevelMenu();
+            AudioManager.Instance.PlayLevelCompletedSound();
         }
         else
         {

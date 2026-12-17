@@ -41,6 +41,10 @@ public class TutorialController : MonoBehaviour
         {
             currentTutorialStep = 0;
         }
+        else
+        {
+            AudioManager.Instance.PlayTutorialStepSound();
+        }
         tutorialStepGameObjects[currentTutorialStep + 1].gameObject.SetActive(false);
         tutorialStepGameObjects[currentTutorialStep].gameObject.SetActive(true);
 
@@ -54,6 +58,10 @@ public class TutorialController : MonoBehaviour
         if (currentTutorialStep >= tutorialStepGameObjects.Length)
         {
             currentTutorialStep = tutorialStepGameObjects.Length - 1;
+        }
+        else
+        {
+            AudioManager.Instance.PlayTutorialStepSound();
         }
         tutorialStepGameObjects[currentTutorialStep - 1].gameObject.SetActive(false);
         tutorialStepGameObjects[currentTutorialStep].gameObject.SetActive(true);

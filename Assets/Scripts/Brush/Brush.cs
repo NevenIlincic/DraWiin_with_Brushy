@@ -154,6 +154,8 @@ public class Brush : MonoBehaviour
 
         if (InputHandlerService.Current.GetClearAction())
         {
+            if (paintAmount == MaxPaintAmount) { return; }
+
             areLinesBuilt = false;
             ClearCanvas();
             ClearAllStrokes();
@@ -161,6 +163,7 @@ public class Brush : MonoBehaviour
             holderPlane.SetActive(true);
             paintAmount = MaxPaintAmount;
             paintAmountSliderIndicator.value = MaxPaintAmount;
+            AudioManager.Instance.PlayClearCanvasSound();
             return;
         }
         if (InputHandlerService.Current.GetStartAction())
@@ -171,6 +174,7 @@ public class Brush : MonoBehaviour
             {
                 areLinesBuilt = true;
                 Build3DLines();
+                AudioManager.Instance.PlayBuildLinesSound();
             }
             else
             {
@@ -205,6 +209,7 @@ public class Brush : MonoBehaviour
             {
                 FinishStroke();
                 hasPrevUV = false;
+                AudioManager.Instance.StopDrawingSound();
                 return;
             }
             if (currentUV.x < 0.01f || currentUV.x > 0.99f || currentUV.y < 0.01f || currentUV.y > 0.99f)
@@ -215,6 +220,7 @@ public class Brush : MonoBehaviour
             }
             paintAmount -= brushRadius;
             paintAmountSliderIndicator.value = paintAmount;
+            AudioManager.Instance.PlayDrawingSound();
             if (GameSettings.selectedInputMode == InputMode.WiiRemote)
             {
                 CheckLedLights();
