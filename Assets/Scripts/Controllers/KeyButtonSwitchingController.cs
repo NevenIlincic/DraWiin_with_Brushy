@@ -11,10 +11,11 @@ public class KeyButtonSwitchingController : MonoBehaviour
 
     private void Update()
     {
-        if ( GameSettings.selectedInputMode == InputMode.WiiRemote)
-        {
-            HandleInputs();
-        }
+        //if ( GameSettings.selectedInputMode == InputMode.WiiRemote)
+        //{
+        //    HandleInputs();
+        //}
+        HandleInputs();
     }
 
     public void SetMenuButtons(HudButton[] newHudButtons)
