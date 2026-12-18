@@ -16,7 +16,8 @@ public class LevelButton : HudButton
     }
     protected override void Interact()
     {
-        SceneManager.LoadScene("Painting_Scene");
+        string nextLevelString = $"Level_{level}";
+        SceneManager.LoadScene(nextLevelString);
         Debug.Log(level);
     }
 }
