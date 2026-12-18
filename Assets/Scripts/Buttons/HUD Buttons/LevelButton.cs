@@ -9,15 +9,37 @@ public class LevelButton : HudButton
     [SerializeField] private int level = 0;
     [SerializeField] private TextMeshPro buttonText;
 
+    private bool isUnlocked = false;
+
     protected override void Awake()
     {
         base.Awake();
         buttonText.text = level.ToString();
+        CheckIsLevelUnlocked();
     }
     protected override void Interact()
     {
-        string nextLevelString = $"Level_{level}";
-        SceneManager.LoadScene(nextLevelString);
-        Debug.Log(level);
+        if (isUnlocked)
+        {
+            string nextLevelString = $"Level_{level}";
+            SceneManager.LoadScene(nextLevelString);
+        }
+    }
+
+    private void CheckIsLevelUnlocked()
+    {
+        int lastUnlockedLevel = LevelProgressManager.GetLastUnlockedLevel();
+        if (level <= lastUnlockedLevel)
+        {
+            isUnlocked = true;
+            enabledBackgroundGameObject.SetActive(true);
+            disabledBackgroundGameObject.SetActive(false);
+        }
+        else
+        {
+            isUnlocked = false;
+            disabledBackgroundGameObject.SetActive(true);
+            enabledBackgroundGameObject.SetActive(false);
+        }
     }
 }
