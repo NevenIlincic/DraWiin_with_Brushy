@@ -37,7 +37,7 @@ public class WiiRemoteInputHandler : InputHandler
 
     public override bool GetStartAction()
     {
-        return InputManager.inputs.GetWiimoteButtonDown(Button.A);
+        return InputManager.inputs.GetWiimoteButtonDown(Button.Two);
     }
     public override bool GetOpenPauseMenuAction()
     {

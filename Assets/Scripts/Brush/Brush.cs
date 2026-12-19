@@ -185,26 +185,38 @@ public class Brush : MonoBehaviour
             AudioManager.Instance.PlayClearCanvasSound();
             return;
         }
+        if (InputHandlerService.Current.GetGenerate3DLinesAction())
+        {
+            areLinesBuilt = true;
+            Build3DLines();
+            AudioManager.Instance.PlayBuildLinesSound();
+            return;
+        }
 
         if (InputHandlerService.Current.GetStartAction())
         {
-            if (paintAmount == MaxPaintAmount)
-            {
-                return;
-            }
-
-            if (!areLinesBuilt)
-            {
-                areLinesBuilt = true;
-                Build3DLines();
-                AudioManager.Instance.PlayBuildLinesSound();
-            }
-            else
+            if (areLinesBuilt)
             {
                 hasPrevUV = false;
                 holderPlane.SetActive(false);
             }
             return;
+            //if (paintAmount == MaxPaintAmount)
+            ////{
+            ////    return;
+            ////}
+
+            ////if (!areLinesBuilt)
+            ////{
+            //areLinesBuilt = true;
+            //    Build3DLines();
+            //    AudioManager.Instance.PlayBuildLinesSound();
+            ////}
+            ////else
+            ////{
+            ////    hasPrevUV = false;
+            ////    holderPlane.SetActive(false);
+            ////}
         }
 
         if (InputHandlerService.Current.GetDecreaseBrushSizeAction())
@@ -238,10 +250,10 @@ public class Brush : MonoBehaviour
             }
             lastPointerPosition = pointerPosition;
 
-            if (areLinesBuilt)
-            {
-                return;
-            }
+            //if (areLinesBuilt)
+            //{
+            //    return;
+            //}
 
             if (!InputHandlerService.Current.GetDrawAction() || paintAmount <= 0f)
             {
@@ -389,7 +401,7 @@ public class Brush : MonoBehaviour
         }
 
         Destroy(tex);
-        pendingStrokes.Clear();
+        //pendingStrokes.Clear();
         strokeCount = 0;
     }
 
@@ -560,7 +572,7 @@ public class Brush : MonoBehaviour
         {
             return;
         }
-
+        pendingStrokes.Clear();
         fillArea.gameObject.SetActive(true);
 
         RenderTexture prevActive = RenderTexture.active;

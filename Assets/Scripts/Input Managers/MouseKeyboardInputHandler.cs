@@ -31,7 +31,7 @@ public class MouseKeyboardInputHandler : InputHandler
 
     public override bool GetStartAction()
     {
-        return Input.GetKeyDown(KeyCode.Space);
+        return Input.GetKeyDown(KeyCode.Return);
     }
     public override Vector3 GetPointerPosition()
     {
