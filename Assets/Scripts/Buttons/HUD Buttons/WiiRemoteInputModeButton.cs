@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class WiiRemoteInputModeButton : HudButton
 {
+    [SerializeField] private GameObject paintAmountIndicator;
     protected override void Awake()
     {
         base.Awake();
@@ -32,6 +33,10 @@ public class WiiRemoteInputModeButton : HudButton
         {
             InputHandlerService.SetInputMode(InputMode.WiiRemote);
             Signals.TriggerOnSwitchedToWiiRemoteMode();
+            if (paintAmountIndicator != null)
+            {
+                paintAmountIndicator.SetActive(false);
+            }
         }
     }
 

@@ -12,6 +12,7 @@ public class AudioManager : PersistentSingleton<AudioManager>
     [SerializeField] private AudioSource buildLinesAudioSource;
     [SerializeField] private AudioSource paperCrumpleAudioSource;
     [SerializeField] private AudioSource tutorialStepAudioSource;
+    [SerializeField] private AudioSource pipeCompletedAudioSource;
 
     [Header("Sounds")]
     [SerializeField] private AudioClip buttonHoverSound;
@@ -21,6 +22,7 @@ public class AudioManager : PersistentSingleton<AudioManager>
     [SerializeField] private AudioClip buildLinesSound;
     [SerializeField] private AudioClip paperCrumpleSound;
     [SerializeField] private AudioClip tutorialStepSound;
+    [SerializeField] private AudioClip pipeCompletedSound;
 
     //[SerializeField] private AudioClip flashlightSound;
     //[SerializeField] private AudioClip correctPlaceSpotSound;
@@ -90,6 +92,11 @@ public class AudioManager : PersistentSingleton<AudioManager>
     public void PlayClearCanvasSound()
     {
         paperCrumpleAudioSource.PlayOneShot(paperCrumpleSound);
+    }
+
+    public void PlayPipeCompletedSound()
+    {
+        pipeCompletedAudioSource.PlayOneShot(pipeCompletedSound);
     }
     //public void PlayHudInteractSound()
     //{

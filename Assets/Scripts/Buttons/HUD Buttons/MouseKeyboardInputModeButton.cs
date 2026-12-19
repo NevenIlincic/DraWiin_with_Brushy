@@ -4,7 +4,8 @@ using UnityEngine;
 
 public class MouseKeyboardInputModeButton : HudButton
 {
-   
+
+    [SerializeField] private GameObject paintAmountIndicator;
     protected override void Interact()
     {
         if (GameSettings.selectedInputMode != InputMode.MouseKeyboard)
@@ -12,6 +13,11 @@ public class MouseKeyboardInputModeButton : HudButton
             GameSettings.isPrimaryNavigation = true;
             InputHandlerService.SetInputMode(InputMode.MouseKeyboard);
             Signals.TriggerOnSwitchedToMouseKeyboardMode();
+
+            if (paintAmountIndicator != null)
+            {
+                paintAmountIndicator.SetActive(true);
+            }
         }
     }
 }

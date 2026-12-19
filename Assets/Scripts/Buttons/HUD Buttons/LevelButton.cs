@@ -8,6 +8,7 @@ public class LevelButton : HudButton
 {
     [SerializeField] private int level = 0;
     [SerializeField] private TextMeshPro buttonText;
+    [SerializeField] private float delay = 0.2f;
 
     private bool isUnlocked = false;
 
@@ -21,8 +22,7 @@ public class LevelButton : HudButton
     {
         if (isUnlocked)
         {
-            string nextLevelString = $"Level_{level}";
-            SceneManager.LoadScene(nextLevelString);
+            this.StartWithDelay(LoadLevel, delay);
         }
     }
 
@@ -41,5 +41,11 @@ public class LevelButton : HudButton
             disabledBackgroundGameObject.SetActive(true);
             enabledBackgroundGameObject.SetActive(false);
         }
+    }
+
+    private void LoadLevel()
+    {
+        string nextLevelString = $"Level_{level}";
+        SceneManager.LoadScene(nextLevelString);
     }
 }

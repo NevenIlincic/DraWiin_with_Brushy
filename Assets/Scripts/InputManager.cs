@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using System.Collections;
 using WiimoteApi;
 using System.Threading;
@@ -42,6 +42,9 @@ public class InputManager : MonoBehaviour {
 
 
     // --- MOJE PROMENLJIVE ---
+
+    private Vector2 lastPointerPosition = Vector2.zero;
+    private bool hasLastPointerPosition = false;
 
     private bool isWiiRemoteConnectedSignalSent = false;
     private bool isWiiRemoteDisconnectedSignalSent = false;
@@ -192,14 +195,57 @@ public class InputManager : MonoBehaviour {
                 pointer.transform.rotation = Quaternion.identity;
             }
 
-            // Pointer
-            Vector2 pointerPos;
+            //// Pointer
+            float[] pointingPosition = wiimote.Ir.GetPointingPosition();
+            Vector2 rawPointingPos = new Vector2(pointingPosition[0], pointingPosition[1]);
+
+            Vector2 center = new Vector2(0.5f, 0.5f);
+            Vector2 offsetFromCenter = rawPointingPos - center;
+            Vector2 scaledPos = new Vector2(
+                center.x + offsetFromCenter.x * 0.85f,
+                center.y + offsetFromCenter.y * 0.85f
+            );
+
+            scaledPos.x = Mathf.Clamp01(scaledPos.x);
+            scaledPos.y = Mathf.Clamp01(scaledPos.y);
+
+            float distanceFromLast = Vector2.Distance(lastPointerPosition, scaledPos);
+            if (hasLastPointerPosition == false || distanceFromLast >= 0.01f)
+            {
+                lastPointerPosition = scaledPos;
+                hasLastPointerPosition = true;
+            }
+
+            Vector2 currentPos = pointer.anchorMax;
+            Vector2 targetPos = lastPointerPosition;
+            Vector2 finalPos = targetPos;
+
             if (pointerSmoothing)
-                pointerPos = StabilizePointerPos(pointer.anchorMax, new Vector2(wiimote.Ir.GetPointingPosition()[0], wiimote.Ir.GetPointingPosition()[1])); // Smoothed
-            else
-                pointerPos = new Vector2(wiimote.Ir.GetPointingPosition()[0], wiimote.Ir.GetPointingPosition()[1]); // Unsmoothed
-            pointer.anchorMin = new Vector2(pointerPos[0], pointerPos[1]);
-            pointer.anchorMax = new Vector2(pointerPos[0], pointerPos[1]);
+            {
+                float blend = 1f - Mathf.Exp(-30 * Time.unscaledDeltaTime);
+                finalPos = Vector2.Lerp(currentPos, targetPos, blend);
+            }
+
+            pointer.anchorMin = new Vector2(finalPos.x, finalPos.y);
+            pointer.anchorMax = new Vector2(finalPos.x, finalPos.y);
+            //float[] pointingPosition = wiimote.Ir.GetPointingPosition();
+            //Vector2 newPointingPos = new Vector2(pointingPosition[0], pointingPosition[1]);
+            //Debug.Log(Vector2.Distance(lastPointerPosition, newPointingPos));
+            //if (lastPointerPosition == null || Vector2.Distance(lastPointerPosition, newPointingPos) >= 0.005f)
+            //{
+            //    if (pointerSmoothing)
+            //        newPointingPos = StabilizePointerPos(pointer.anchorMax, new Vector2(pointingPosition[0], pointingPosition[1])); // Smoothed
+            //    lastPointerPosition = newPointingPos;
+            //    pointer.anchorMin = new Vector2(newPointingPos.x, newPointingPos.y);
+            //    pointer.anchorMax = new Vector2(newPointingPos.x, newPointingPos.y);
+            //}
+            //Vector2 pointerPos;
+            //if (pointerSmoothing)
+            //    pointerPos = StabilizePointerPos(pointer.anchorMax, new Vector2(pointingPosition[0], pointingPosition[1])); // Smoothed
+            //else
+            //    pointerPos = new Vector2(wiimote.Ir.GetPointingPosition()[0], wiimote.Ir.GetPointingPosition()[1]); // Unsmoothed
+            //pointer.anchorMin = new Vector2(pointerPos[0], pointerPos[1]);
+            //pointer.anchorMax = new Vector2(pointerPos[0], pointerPos[1]);
 
         }
         #endregion
@@ -341,9 +387,8 @@ public class InputManager : MonoBehaviour {
 
     private Vector3 StabilizePointerPos(Vector3 basePos, Vector3 newPos) {
         float distance = (newPos - basePos).magnitude;
-
         if(distance < 0.03f)
-            return Vector2.Lerp(basePos, newPos, 0.3f);
+            return Vector2.Lerp(basePos, newPos, 0.7f);
         else if(distance < 0.05f)
             return Vector2.Lerp(basePos, newPos, 0.7f);
         return newPos;
@@ -533,7 +578,7 @@ public class InputManager : MonoBehaviour {
 
         // Wait for specified number of seconds before turning rumble off.
 
-        // The Thread.Sleep() function blocks the **Unity main thread**, which means that other code in the same thread won’t be executed until Thread.Sleep() is exited.
+        // The Thread.Sleep() function blocks the **Unity main thread**, which means that other code in the same thread wonâ€™t be executed until Thread.Sleep() is exited.
         // While main thread is blocked, Update(), FixedUpdate(), input, rendering and physics are paused,
         // which causes rigidbodies and animations to freeze in place.
         // Thread.Sleep((int)(durationInSeconds * 1000));
@@ -590,7 +635,7 @@ public class InputManager : MonoBehaviour {
     {
         isLEDEffectPlaying = true;
         wiimote.SendPlayerLED(true, false, false, false);
-        // yield return new WaitForSeconds() is a statement used in Unity’s coroutines to pause the execution of the coroutine for a specified amount of time.
+        // yield return new WaitForSeconds() is a statement used in Unityâ€™s coroutines to pause the execution of the coroutine for a specified amount of time.
         // WaitForSeconds does not block the main thread. Instead, it simply pauses the execution of the coroutine and allows other code to execute. 
         yield return new WaitForSeconds(totalDurationInSeconds / 4); 
         wiimote.SendPlayerLED(false, true, false, false);

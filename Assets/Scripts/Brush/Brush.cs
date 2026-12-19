@@ -23,6 +23,8 @@ public class Brush : MonoBehaviour
     private Vector2 prevUV;
     private bool areLinesBuilt = false;
 
+    private Vector3 lastPointerPosition;
+
     [SerializeField] private float maxDistance = 100f;
 
     [SerializeField] private BrushIndicator indicator;
@@ -57,8 +59,9 @@ public class Brush : MonoBehaviour
     [SerializeField] private Slider paintAmountSliderIndicator;
     [SerializeField] private GameObject fillArea;
 
-    //Wii LEDs
+    // Wii LEDs
     private ActivatedLEDs activatedLeds = ActivatedLEDs.Four;
+
     private class Stroke
     {
         public List<Vector3> points = new List<Vector3>();
@@ -93,6 +96,7 @@ public class Brush : MonoBehaviour
         }
         return layerName;
     }
+
     private string GetLayerToIgnoreFromColor(Color color)
     {
         string layerToIgnore = "red_ball";
@@ -118,7 +122,6 @@ public class Brush : MonoBehaviour
     public void SetBrushColor(Color color)
     {
         FinishStroke();
-        //paintAmount = MaxPaintAmount;
         brushColor = color;
     }
 
@@ -130,31 +133,47 @@ public class Brush : MonoBehaviour
     private void Awake()
     {
         paintAmount = MaxPaintAmount;
-        //amount slider
+
+        // Amount slider
         if (GameSettings.selectedInputMode == InputMode.WiiRemote)
         {
             paintAmountSliderIndicator.gameObject.SetActive(false);
         }
         paintAmountSliderIndicator.maxValue = MaxPaintAmount;
         paintAmountSliderIndicator.value = MaxPaintAmount;
-        //
+
         if (targetCamera == null)
+        {
             targetCamera = Camera.main;
+        }
+
         ClearCanvas();
         InputManager.OnWiiRemoteConnected += OnWiiRemoteConnected;
     }
+
     private void OnDestroy()
     {
         InputManager.OnWiiRemoteConnected -= OnWiiRemoteConnected;
     }
 
+    private void Start()
+    {
+        lastPointerPosition = InputHandlerService.Current.GetPointerPosition();
+    }
+
     private void Update()
     {
-        if (pauseMenuController.IsGamePaused()) { return; }
+        if (pauseMenuController.IsGamePaused())
+        {
+            return;
+        }
 
         if (InputHandlerService.Current.GetClearAction())
         {
-            if (paintAmount == MaxPaintAmount) { return; }
+            if (paintAmount == MaxPaintAmount)
+            {
+                return;
+            }
 
             areLinesBuilt = false;
             ClearCanvas();
@@ -166,9 +185,13 @@ public class Brush : MonoBehaviour
             AudioManager.Instance.PlayClearCanvasSound();
             return;
         }
+
         if (InputHandlerService.Current.GetStartAction())
         {
-            if (paintAmount == MaxPaintAmount) { return; }
+            if (paintAmount == MaxPaintAmount)
+            {
+                return;
+            }
 
             if (!areLinesBuilt)
             {
@@ -182,28 +205,43 @@ public class Brush : MonoBehaviour
                 holderPlane.SetActive(false);
             }
             return;
-
         }
+
         if (InputHandlerService.Current.GetDecreaseBrushSizeAction())
         {
             if (brushRadius > 0.01f)
+            {
                 brushRadius -= 0.01f;
+            }
         }
+
         if (InputHandlerService.Current.GetIncreaseBrushSizeAction())
         {
             if (brushRadius < 0.25f)
+            {
                 brushRadius += 0.01f;
+            }
         }
 
-      
         Ray ray = targetCamera.ScreenPointToRay(InputHandlerService.Current.GetPointerPosition());
-        if (Physics.Raycast(ray, out RaycastHit hit, maxDistance) && hit.collider.gameObject == canvasObject)
+        RaycastHit hit;
+        if (Physics.Raycast(ray, out hit, maxDistance) && hit.collider.gameObject == canvasObject)
         {
             Vector2 currentUV = hit.textureCoord;
             indicator.gameObject.SetActive(true);
             indicator.UpdateIndicator(hit, currentUV, brushRadius, canvasObject);
 
-            if (areLinesBuilt) { return; }
+            Vector3 pointerPosition = InputHandlerService.Current.GetPointerPosition();
+            if (pointerPosition == lastPointerPosition)
+            {
+                return;
+            }
+            lastPointerPosition = pointerPosition;
+
+            if (areLinesBuilt)
+            {
+                return;
+            }
 
             if (!InputHandlerService.Current.GetDrawAction() || paintAmount <= 0f)
             {
@@ -212,36 +250,45 @@ public class Brush : MonoBehaviour
                 AudioManager.Instance.StopDrawingSound();
                 return;
             }
+
             if (currentUV.x < 0.01f || currentUV.x > 0.99f || currentUV.y < 0.01f || currentUV.y > 0.99f)
             {
                 FinishStroke();
                 hasPrevUV = false;
                 return;
             }
-            paintAmount -= brushRadius;
-            paintAmountSliderIndicator.value = paintAmount;
-            AudioManager.Instance.PlayDrawingSound();
-            if (GameSettings.selectedInputMode == InputMode.WiiRemote)
-            {
-                CheckLedLights();
-            }
-            else
-            {
-                CheckPaintAmountIndicator();
-            }
 
-            AddStrokePoint(hit.point - hit.normal * behindDistance, currentUV);
+            float strokeCost = AddStrokePoint(hit.point - hit.normal * behindDistance, currentUV);
 
+            float stampCost = 0f;
             if (!hasPrevUV)
             {
                 StampAt(currentUV);
                 prevUV = currentUV;
                 hasPrevUV = true;
+                stampCost = brushRadius * 0.25f;
             }
             else
             {
                 PaintLine(prevUV, currentUV);
                 prevUV = currentUV;
+            }
+
+            float totalSpent = strokeCost + stampCost;
+            if (totalSpent > 0f)
+            {
+                paintAmount = Mathf.Max(0f, paintAmount - totalSpent);
+                paintAmountSliderIndicator.value = paintAmount;
+
+                AudioManager.Instance.PlayDrawingSound();
+                if (GameSettings.selectedInputMode == InputMode.WiiRemote)
+                {
+                    CheckLedLights();
+                }
+                else
+                {
+                    CheckPaintAmountIndicator();
+                }
             }
         }
         else
@@ -252,23 +299,32 @@ public class Brush : MonoBehaviour
         }
     }
 
-    private void AddStrokePoint(Vector3 worldPoint, Vector2 uv)
+    private float AddStrokePoint(Vector3 worldPoint, Vector2 uv)
     {
         if (currentStroke == null)
         {
-            currentStroke = new Stroke
-            {
-                color = brushColor,
-                width = brushRadius * 2f * canvasObject.transform.lossyScale.x * 10f * strokeWidthScale
-            };
+            currentStroke = new Stroke();
+            currentStroke.color = brushColor;
+            currentStroke.width = brushRadius * 2f * canvasObject.transform.lossyScale.x * 10f * strokeWidthScale;
         }
 
         int last = currentStroke.points.Count - 1;
-        if (last < 0 || Vector3.Distance(currentStroke.points[last], worldPoint) >= minPointDistance)
+        if (last < 0)
         {
             currentStroke.points.Add(worldPoint);
             currentStroke.uvs.Add(uv);
+            return 0f;
         }
+
+        float segmentDistance = Vector3.Distance(currentStroke.points[last], worldPoint);
+        if (segmentDistance >= minPointDistance)
+        {
+            currentStroke.points.Add(worldPoint);
+            currentStroke.uvs.Add(uv);
+            return segmentDistance * brushRadius;
+        }
+
+        return 0f;
     }
 
     private void FinishStroke()
@@ -286,12 +342,15 @@ public class Brush : MonoBehaviour
     public void Build3DLines()
     {
         FinishStroke();
-        if (pendingStrokes.Count == 0) return;
+        if (pendingStrokes.Count == 0)
+        {
+            return;
+        }
 
         DestroyBuiltLines();
 
         Texture2D tex = ReadCanvas();
-        float uvStep = 1f / Mathf.Max(tex.width, tex.height); // otprilike jedan piksel
+        float uvStep = 1f / Mathf.Max(tex.width, tex.height);
         int index = 0;
 
         foreach (Stroke s in pendingStrokes)
@@ -300,18 +359,18 @@ public class Brush : MonoBehaviour
 
             for (int i = 0; i < s.points.Count; i++)
             {
-                // First stroke point
                 if (i == 0)
                 {
                     TrySample(tex, s, s.points[0], s.uvs[0], run, ref index);
                     continue;
                 }
 
-                Vector3 wA = s.points[i - 1], wB = s.points[i];
-                Vector2 uA = s.uvs[i - 1], uB = s.uvs[i];
+                Vector3 wA = s.points[i - 1];
+                Vector3 wB = s.points[i];
+                Vector2 uA = s.uvs[i - 1];
+                Vector2 uB = s.uvs[i];
                 float uvDist = Vector2.Distance(uA, uB);
 
-                // Big jump - stroke is not connected
                 if (uvDist > 0.25f)
                 {
                     FlushRun(run, s, ref index);
@@ -334,14 +393,17 @@ public class Brush : MonoBehaviour
         strokeCount = 0;
     }
 
-    //
     private void TrySample(Texture2D tex, Stroke s, Vector3 world, Vector2 uv, List<Vector3> run, ref int index)
     {
         Color pixel = tex.GetPixelBilinear(uv.x, uv.y);
         if (ColorDistance(pixel, s.color) <= colorTolerance)
+        {
             run.Add(world);
+        }
         else
+        {
             FlushRun(run, s, ref index);
+        }
     }
 
     private void FlushRun(List<Vector3> run, Stroke s, ref int index)
@@ -350,7 +412,9 @@ public class Brush : MonoBehaviour
         {
             float length = 0f;
             for (int i = 1; i < run.Count; i++)
+            {
                 length += Vector3.Distance(run[i - 1], run[i]);
+            }
 
             if (length >= minRunLength)
             {
@@ -384,7 +448,9 @@ public class Brush : MonoBehaviour
         GameObject go = new GameObject("Stroke3D_" + index);
         go.layer = LayerMask.NameToLayer(GetLayerFromColor(color));
         if (strokesParent != null)
+        {
             go.transform.SetParent(strokesParent, true);
+        }
 
         LineRenderer lr = go.AddComponent<LineRenderer>();
         lr.useWorldSpace = true;
@@ -405,7 +471,6 @@ public class Brush : MonoBehaviour
         builtLines.Add(go);
     }
 
-
     private void AddColliders(GameObject parent, LineRenderer lr, float radius, Color color)
     {
         Vector3[] pts = new Vector3[lr.positionCount];
@@ -417,7 +482,10 @@ public class Brush : MonoBehaviour
             Vector3 b = pts[i + 1];
             Vector3 dir = b - a;
             float len = dir.magnitude;
-            if (len < 0.0001f) continue;
+            if (len < 0.0001f)
+            {
+                continue;
+            }
 
             GameObject seg = new GameObject("Seg_" + i);
             seg.layer = parent.layer;
@@ -427,7 +495,7 @@ public class Brush : MonoBehaviour
 
             CapsuleCollider cap = seg.AddComponent<CapsuleCollider>();
             cap.excludeLayers = LayerMask.GetMask(GetLayerToIgnoreFromColor(color));
-            cap.direction = 2;              
+            cap.direction = 2;
             cap.radius = radius;
             cap.height = len + radius * 2f;
         }
@@ -436,7 +504,12 @@ public class Brush : MonoBehaviour
     private void DestroyBuiltLines()
     {
         foreach (GameObject go in builtLines)
-            if (go != null) Destroy(go);
+        {
+            if (go != null)
+            {
+                Destroy(go);
+            }
+        }
         builtLines.Clear();
     }
 
@@ -483,7 +556,10 @@ public class Brush : MonoBehaviour
 
     public void ClearCanvas()
     {
-        if (canvasRT == null) return;
+        if (canvasRT == null)
+        {
+            return;
+        }
 
         fillArea.gameObject.SetActive(true);
 
@@ -491,7 +567,9 @@ public class Brush : MonoBehaviour
         RenderTexture.active = canvasRT;
         GL.Clear(true, true, planeColor);
         RenderTexture.active = prevActive;
-        if (GameSettings.selectedInputMode == InputMode.WiiRemote && InputManager.wiimote != null) {
+
+        if (GameSettings.selectedInputMode == InputMode.WiiRemote && InputManager.wiimote != null)
+        {
             activatedLeds = ActivatedLEDs.Four;
             InputManager.wiimote.SendPlayerLED(true, true, true, true);
         }
@@ -503,7 +581,8 @@ public class Brush : MonoBehaviour
         InputManager.wiimote.SendPlayerLED(true, true, true, true);
     }
 
-    /// PAINT AMOUNT
+    // PAINT AMOUNT
+
     private void CheckLedLights()
     {
         int brushPercentage = Mathf.RoundToInt((paintAmount / MaxPaintAmount) * 100f);
@@ -512,13 +591,16 @@ public class Brush : MonoBehaviour
         if (brushPercentage > 75)
         {
             targetLEDs = ActivatedLEDs.Four;
-        } else if (brushPercentage > 50)
+        }
+        else if (brushPercentage > 50)
         {
             targetLEDs = ActivatedLEDs.Three;
-        } else if (brushPercentage > 25)
+        }
+        else if (brushPercentage > 25)
         {
             targetLEDs = ActivatedLEDs.Two;
-        } else if (brushPercentage > 0)
+        }
+        else if (brushPercentage > 0)
         {
             targetLEDs = ActivatedLEDs.One;
         }
@@ -526,7 +608,6 @@ public class Brush : MonoBehaviour
         {
             targetLEDs = ActivatedLEDs.None;
         }
-
 
         if (targetLEDs == activatedLeds)
         {
@@ -550,7 +631,10 @@ public class Brush : MonoBehaviour
                 break;
             case ActivatedLEDs.None:
                 InputManager.wiimote.SendPlayerLED(false, false, false, false);
-                InputManager.inputs.RumbleWiimoteForSeconds(0.5f);
+                if (InputManager.inputs != null)
+                {
+                    InputManager.inputs.RumbleWiimoteForSeconds(0.5f);
+                }
                 break;
         }
     }

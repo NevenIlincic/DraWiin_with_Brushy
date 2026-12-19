@@ -27,6 +27,7 @@ public class Pipe : MonoBehaviour
                 isCompleted = true;
                 pipeMeshRenderer.material = completedMaterial;
                 TriggerOnCompleted();
+                AudioManager.Instance.PlayPipeCompletedSound();
             }
         }
     }

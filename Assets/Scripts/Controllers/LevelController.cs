@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -18,15 +19,19 @@ public class LevelController : MonoBehaviour
     [SerializeField] private CameraController cameraController;
     [SerializeField] private PauseMenuController pauseMenuController;
 
+    [Header("HUD")]
+    [SerializeField] private TextMeshPro pipesCompletedTextMesh;
+
     private void Start()
     {
         pipes = pipesHolderGameObject.GetComponentsInChildren<Pipe>();
         pipesCount = pipes.Length;
+        pipesCompletedTextMesh.text = $"Pipes: {numCompletedPipes}/{pipesCount}";
         foreach (Pipe singlePipe in pipes)
         {
             singlePipe.OnCompleted += OnPipeCompleted;
         }
- 
+        
         GameSettings.isPrimaryNavigation = true;
         GameSettings.isGamePaused = false;
         Time.timeScale = 1.0f;
@@ -53,6 +58,7 @@ public class LevelController : MonoBehaviour
     private void OnPipeCompleted()
     {
         numCompletedPipes += 1;
+        pipesCompletedTextMesh.text = $"Pipes: {numCompletedPipes}/{pipesCount}";
         if (numCompletedPipes == pipesCount)
         {
             isLevelCompleted = true;
@@ -70,6 +76,7 @@ public class LevelController : MonoBehaviour
     private void ResetCounter()
     {
         numCompletedPipes = 0;
+        pipesCompletedTextMesh.text = $"Pipes: {numCompletedPipes}/{pipesCount}";
     }
 
     private void HandleInputs()
