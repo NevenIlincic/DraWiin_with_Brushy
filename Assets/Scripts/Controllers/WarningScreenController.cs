@@ -5,8 +5,9 @@ using UnityEngine.SceneManagement;
 
 public class WarningScreenController : MonoBehaviour
 {
+    [SerializeField] private int mainMenuSceneIndex = 1;
     public void OnFadeInOutEffectFinished()
     {
-        SceneManager.LoadScene(0);
+        SceneManager.LoadScene(mainMenuSceneIndex);
     }
 }

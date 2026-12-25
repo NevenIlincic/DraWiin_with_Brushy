@@ -20,6 +20,11 @@ public class TutorialController : MonoBehaviour
         Signals.OnSwitchedToWiiRemoteMode -= RefreshCurrentTutorialStep;
     }
 
+    private void Start()
+    {
+        ShowTips();
+    }
+
     private void Update()
     {
         if (GameSettings.isGamePaused) { return; }

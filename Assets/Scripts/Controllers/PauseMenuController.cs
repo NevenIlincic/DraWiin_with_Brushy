@@ -214,7 +214,7 @@ public class PauseMenuController : MonoBehaviour
         switch (nextLevelButton.GetNextLevel())
         {
             case 4:
-                int mainMenuSceneIndex = 0;
+                int mainMenuSceneIndex = 1;
                 SceneManager.LoadScene(mainMenuSceneIndex);
                 break;
             default:

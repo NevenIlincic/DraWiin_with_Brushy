@@ -4,7 +4,6 @@ using System.Numerics;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Profiling;
-using static UnityEditor.ShaderData;
 
 
 /// <summary>
